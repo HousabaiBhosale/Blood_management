@@ -1,0 +1,72 @@
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  🩸 BLOOD BANK MANAGEMENT SYSTEM — RUN GUIDE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+== STEP 1: Start MongoDB ==
+& "C:\Program Files\MongoDB\Server\8.2\bin\mongod.exe" --dbpath "C:\data\db"
+  ✅ Keep this running. You should see: "Waiting for connections on port 27017"
+
+== STEP 2: Start Backend (new terminal) ==
+cd c:\Users\HP\Blood_management\server
+npm run dev
+  ✅ Should see: MongoDB Connected Successfully + Server running on http://localhost:5000
+
+== STEP 3: Start Frontend (new terminal) ==
+cd c:\Users\HP\Blood_management\client
+npm run dev
+  ✅ Open browser: http://localhost:5173
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  DATABASE OPTIONS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+== Load Demo Data (sample donors, hospitals, inventory) ==
+cd c:\Users\HP\Blood_management\server
+npm run seed
+  Admin:    admin@bloodbank.com    / admin123
+  Donor:    donor@bloodbank.com    / donor123
+  Hospital: hospital@bloodbank.com / hospital123
+
+== Reset to Blank (clear all demo data, keep only admin) ==
+cd c:\Users\HP\Blood_management\server
+npm run reset
+  Admin:    admin@bloodbank.com / admin123
+  (All other data cleared — ready for real data entry)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  TEST BACKEND CONNECTION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Open in browser:
+  http://localhost:5000/api/test
+  http://localhost:5000/api/health
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  HOW REAL-TIME MONGODB WORKS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  React UI  →  Axios  →  Express API  →  Mongoose  →  MongoDB
+  
+  Every action (login, register, approve request, update inventory)
+  is saved instantly to MongoDB bloodbank database.
+  
+  Notifications poll MongoDB every 30 seconds for:
+  - Low blood stock alerts
+  - Pending requests
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  VIEW DATA IN MONGODB COMPASS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  1. Open MongoDB Compass
+  2. Connection: mongodb://127.0.0.1:27017
+  3. Click Connect
+  4. Open database: bloodbank
+  5. Collections:
+     - users         (all accounts)
+     - donors        (donor profiles)
+     - hospitals     (hospital profiles)
+     - inventories   (blood stock)
+     - bloodrequests (requests from hospitals)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

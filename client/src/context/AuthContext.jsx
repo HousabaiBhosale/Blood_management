@@ -1,0 +1,62 @@
+import { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { authAPI } from '../services/api';
+
+const AuthContext = createContext(null);
+
+export const AuthProvider = ({ children }) => {
+  const [user, setUser] = useState(() => {
+    const saved = localStorage.getItem('user');
+    return saved ? JSON.parse(saved) : null;
+  });
+  const [token, setToken] = useState(() => localStorage.getItem('token') || null);
+  const [loading, setLoading] = useState(true);
+
+  // Verify token on mount
+  useEffect(() => {
+    const verify = async () => {
+      if (token) {
+        try {
+          const { data } = await authAPI.getMe();
+          setUser(data.user);
+          localStorage.setItem('user', JSON.stringify(data.user));
+        } catch {
+          logout();
+        }
+      }
+      setLoading(false);
+    };
+    verify();
+  }, []);
+
+  const login = useCallback((userData, tokenValue) => {
+    setUser(userData);
+    setToken(tokenValue);
+    localStorage.setItem('user', JSON.stringify(userData));
+    localStorage.setItem('token', tokenValue);
+  }, []);
+
+  const logout = useCallback(() => {
+    setUser(null);
+    setToken(null);
+    localStorage.removeItem('user');
+    localStorage.removeItem('token');
+  }, []);
+
+  const isAdmin = user?.role === 'admin';
+  const isDonor = user?.role === 'donor';
+  const isHospital = user?.role === 'hospital';
+
+  return (
+    <AuthContext.Provider value={{ user, token, loading, login, logout, isAdmin, isDonor, isHospital }}>
+      {children}
+    </AuthContext.Provider>
+  );
+};
+
+export const useAuth = () => {
+  const ctx = useContext(AuthContext);
+  if (!ctx) throw new Error('useAuth must be used within AuthProvider');
+  return ctx;
+};
+
+export default AuthContext;
