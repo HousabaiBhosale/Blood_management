@@ -14,13 +14,17 @@ API.interceptors.request.use((config) => {
 });
 
 // Global 401 handler — auto logout on expired token
+// Skip auth endpoints (login/register/me) to avoid fighting with React Router navigation
 API.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
+    const url = error.config?.url || '';
+    const isAuthEndpoint = url.includes('/auth/');
+    if (error.response?.status === 401 && !isAuthEndpoint) {
       localStorage.removeItem('token');
       localStorage.removeItem('user');
-      window.location.href = '/login';
+      // Use a small delay so any in-flight React Router navigate() can complete first
+      setTimeout(() => { window.location.href = '/login'; }, 100);
     }
     return Promise.reject(error);
   }

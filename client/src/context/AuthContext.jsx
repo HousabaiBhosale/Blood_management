@@ -14,16 +14,20 @@ export const AuthProvider = ({ children }) => {
   // Verify token on mount
   useEffect(() => {
     const verify = async () => {
-      if (token) {
-        try {
-          const { data } = await authAPI.getMe();
-          setUser(data.user);
-          localStorage.setItem('user', JSON.stringify(data.user));
-        } catch {
-          logout();
-        }
+      if (!token) {
+        // No token saved — mark loading done immediately, no API call needed
+        setLoading(false);
+        return;
       }
-      setLoading(false);
+      try {
+        const { data } = await authAPI.getMe();
+        setUser(data.user);
+        localStorage.setItem('user', JSON.stringify(data.user));
+      } catch {
+        logout();
+      } finally {
+        setLoading(false);
+      }
     };
     verify();
   }, []);
