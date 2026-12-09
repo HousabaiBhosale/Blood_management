@@ -1,0 +1,11 @@
+{
+  "name": "bloodbank-pro",
+  "version": "1.0.0",
+  "private": true,
+  "description": "BloodBank Pro — Smart Blood Management System (MERN)",
+  "scripts": {
+    "build": "npm install --prefix server && npm install --prefix client --include=dev && npm run build --prefix client",
+    "start": "npm start --prefix server",
+    "seed": "npm run seed --prefix server"
+  }
+}

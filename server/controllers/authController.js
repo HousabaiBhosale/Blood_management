@@ -33,26 +33,32 @@ const register = async (req, res, next) => {
     // Create user — email stored lowercase by schema (password hashed by pre-save middleware)
     const user = await User.create({ name, email, password, role: role || 'donor' });
 
-    // Create role-specific profile
-    if (user.role === 'donor') {
-      await Donor.create({
-        userId: user._id,
-        bloodGroup: profileData.bloodGroup,
-        age: profileData.age,
-        gender: profileData.gender,
-        phone: profileData.phone,
-        address: profileData.address || '',
-        city: profileData.city || '',
-      });
-    } else if (user.role === 'hospital') {
-      await Hospital.create({
-        userId: user._id,
-        hospitalName: profileData.hospitalName || name,
-        registrationNo: profileData.registrationNo || `HOSP-${Date.now()}`,
-        address: profileData.address || '',
-        city: profileData.city || '',
-        phone: profileData.phone || '',
-      });
+    try {
+      // Create role-specific profile
+      if (user.role === 'donor') {
+        await Donor.create({
+          userId: user._id,
+          bloodGroup: profileData.bloodGroup,
+          age: profileData.age,
+          gender: profileData.gender,
+          phone: profileData.phone,
+          address: profileData.address || '',
+          city: profileData.city || '',
+        });
+      } else if (user.role === 'hospital') {
+        await Hospital.create({
+          userId: user._id,
+          hospitalName: profileData.hospitalName || name,
+          registrationNo: profileData.registrationNo || `HOSP-${Date.now()}`,
+          address: profileData.address || '',
+          city: profileData.city || '',
+          phone: profileData.phone || '',
+        });
+      }
+    } catch (profileError) {
+      // If profile creation fails, delete the user to prevent orphaned records and "already registered" on retry
+      await User.findByIdAndDelete(user._id);
+      throw profileError;
     }
 
     const token = generateToken(user._id);
